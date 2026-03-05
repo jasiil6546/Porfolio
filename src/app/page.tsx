@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Header } from "@/components/site/Header";
 import { HonorsBadge } from "@/components/site/HonorsBadge";
@@ -9,86 +10,96 @@ import { useRef } from "react";
 import { ProjectBlock } from "@/components/site/ProjectBlock";
 import { Footer } from "@/components/site/Footer";
 
-// ── Photo item component (each one has its own scroll hook correctly) ────────
-type PhotoItemProps = {
-  src: string;
-  width: number;
-  height: number;
-  left: string;
-  startTop: string; // initial top offset (vh units, as a string like "100vh")
-  endY: string;     // end translateY (negative, e.g. "-150vh")
-  scrollProgress: ReturnType<typeof useScroll>["scrollYProgress"];
-};
-
-function FloatingPhoto({ src, width, height, left, startTop, endY, scrollProgress }: PhotoItemProps) {
-  const y = useTransform(scrollProgress, [0, 1], [startTop, endY]);
-
-  return (
-    <motion.div
-      className="absolute z-20 overflow-hidden"
-      style={{ width, height, left, top: 0, y }}
-    >
-      <Image src={src} alt="" fill unoptimized style={{ objectFit: "cover" }} />
-    </motion.div>
-  );
-}
-
-// ── Photo data — positions match sunhung.net scroll layout ───────────────────
-const photos = [
-  { src: "https://framerusercontent.com/images/3c0OvFuVZ0vBCDGF9mHBklFrfhA.jpg", w: 260, h: 340, left: "5%",  start: "110vh", end: "-100vh" },
-  { src: "https://framerusercontent.com/images/5axFW9pOg8aopQ5BT7J8hFlCMew.jpg", w: 230, h: 300, left: "60%", start: "130vh", end: "-130vh" },
-  { src: "https://framerusercontent.com/images/YzJnfVqsxc8UguRjPEvxgwI1og.jpg",  w: 200, h: 260, left: "78%", start: "160vh", end: "-80vh"  },
-  { src: "https://framerusercontent.com/images/fnz5j97kzMQnr9M7Q4hkFNzASZ0.jpg", w: 240, h: 320, left: "25%", start: "180vh", end: "-120vh" },
-];
-
-// ── About / Identity section ─────────────────────────────────────────────────
+// ── About section: paragraph + line-by-line scroll reveal ────────────────────
 function AboutSection() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
+    target: ref,
+    offset: ["start center", "end center"],
   });
 
+  // Each line reveals as you scroll — one-by-one, triggered by scroll position
+  const op0 = useTransform(scrollYProgress, [0.00, 0.14], [0, 1]);
+  const y0  = useTransform(scrollYProgress, [0.00, 0.14], [40, 0]);
+
+  const op1 = useTransform(scrollYProgress, [0.14, 0.28], [0, 1]);
+  const y1  = useTransform(scrollYProgress, [0.14, 0.28], [40, 0]);
+
+  const op2 = useTransform(scrollYProgress, [0.28, 0.42], [0, 1]);
+  const y2  = useTransform(scrollYProgress, [0.28, 0.42], [40, 0]);
+
+  const op3 = useTransform(scrollYProgress, [0.42, 0.56], [0, 1]);
+  const y3  = useTransform(scrollYProgress, [0.42, 0.56], [40, 0]);
+
+  const op4 = useTransform(scrollYProgress, [0.56, 0.70], [0, 1]);
+  const y4  = useTransform(scrollYProgress, [0.56, 0.70], [40, 0]);
+
+  const op5 = useTransform(scrollYProgress, [0.70, 0.84], [0, 1]);
+  const y5  = useTransform(scrollYProgress, [0.70, 0.84], [40, 0]);
+
+  const opBtn = useTransform(scrollYProgress, [0.84, 1.0], [0, 1]);
+  const yBtn  = useTransform(scrollYProgress, [0.84, 1.0], [20, 0]);
+
+  const lines = [
+    { op: op0, y: y0, el: <>MOHAMMED JASIL IS AN AWARD-WINNING</> },
+    { op: op1, y: y1, el: <>FULL-STACK DEVELOPER 🤘</> },
+    { op: op2, y: y2, el: <>BASED IN KERALAM, WHO BUILDS</> },
+    { op: op3, y: y3, el: <>BADASS WEBSITES FOR <span className="text-[#f62a99]">AMBITIOUS BRANDS</span> AND</> },
+    { op: op4, y: y4, el: <>IS PASSIONATE ABOUT CREATING</> },
+    { op: op5, y: y5, el: <><span className="text-[#f62a99]">IMMERSIVE VISUAL EXPERIENCES.</span></> },
+  ];
+
   return (
-    <section ref={sectionRef} className="relative bg-black" style={{ minHeight: "300vh" }}>
-
-      {/* Sticky centered text — stays locked while images fly past */}
-      <div className="sticky top-0 h-screen flex items-center justify-center z-10 pointer-events-none">
-        <h2
-          className="vc-font text-center text-white leading-[0.88] select-none"
-          style={{ fontSize: "clamp(52px, 10.5vw, 170px)", letterSpacing: "-0.02em" }}
+    <section
+      ref={ref}
+      className="relative bg-black"
+      style={{ minHeight: "250vh" }}
+    >
+      {/* Sticky container — text stays centered on screen while scroll moves */}
+      <div className="sticky top-0 h-screen flex flex-col items-center justify-center px-6 z-10">
+        <div
+          className="text-center"
+          style={{ maxWidth: "min(820px, 85vw)" }}
         >
-          FULL-STACK DEVELOPER.
-          <br />
-          WEB DESIGNER.
-          <br />
-          AND
-          <br />
-          UIUX DESIGNER.
-          <br />
-          (BASE IN KERALAM)
-        </h2>
-      </div>
+          {lines.map((line, i) => (
+            <motion.p
+              key={i}
+              className="vc-font text-white"
+              style={{
+                opacity: line.op,
+                y: line.y,
+                fontSize: "clamp(22px, 3.2vw, 52px)",
+                lineHeight: 1.1,
+                marginBottom: "0.08em",
+              }}
+            >
+              {line.el}
+            </motion.p>
+          ))}
 
-      {/* Floating photos that scroll upward over the text */}
-      {photos.map((p, i) => (
-        <FloatingPhoto
-          key={i}
-          src={p.src}
-          width={p.w}
-          height={p.h}
-          left={p.left}
-          startTop={p.start}
-          endY={p.end}
-          scrollProgress={scrollYProgress}
-        />
-      ))}
+          
+          <motion.div
+            className="mt-8 flex justify-center"
+            style={{ opacity: opBtn, y: yBtn }}
+          >
+            <Link
+              href="/works"
+              className="inline-flex items-center gap-3 border border-white/30 px-6 py-3 mono-font text-[11px] uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300 group"
+            >
+              <span className="w-6 h-6 bg-[#f62a99] flex items-center justify-center text-white text-xs group-hover:bg-black transition-colors duration-300">
+                →
+              </span>
+              EXPLORE NOW
+            </Link>
+          </motion.div>
+        </div>
+      </div>
     </section>
   );
 }
 
-// ── Main page ────────────────────────────────────────────────────────────────
+
 export default function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
 
@@ -97,25 +108,21 @@ export default function HomePage() {
     offset: ["start start", "end start"],
   });
 
-  const portraitY     = useTransform(heroScroll, [0, 1], [0, -80]);
-  const fadeOpacity   = useTransform(heroScroll, [0, 1], [0, 0.5]);
-  const textOpacity   = useTransform(heroScroll, [0, 0.5], [1, 0]);
+  const portraitY   = useTransform(heroScroll, [0, 1], [0, -80]);
+  const fadeOpacity = useTransform(heroScroll, [0, 1], [0, 0.5]);
+  const textOpacity = useTransform(heroScroll, [0, 0.5], [1, 0]);
 
   return (
     <main className="main-wrapper">
       <Header />
       <HonorsBadge />
 
-      {/* ── HERO ─────────────────────────────────────────────────────────
-          Solid red + portrait PNG only (no extra bg photo — matching original).
-          The portrait image already includes the "BIG RUN" text baked-in.
-      */}
+   
       <section
         ref={heroRef}
         className="relative overflow-hidden"
         style={{ width: "100vw", height: "100vh", backgroundColor: "#CC0000" }}
       >
-        {/* Portrait PNG scrolls up on scroll */}
         <motion.div
           className="absolute inset-0 z-[1] pointer-events-none"
           style={{ y: portraitY }}
@@ -129,26 +136,31 @@ export default function HomePage() {
             style={{ objectFit: "cover", objectPosition: "center bottom" }}
           />
         </motion.div>
- 
-    
-        <motion.div className="absolute inset-0 z-[2] bg-black pointer-events-none" style={{ opacity: fadeOpacity }} />
 
-       
-        <motion.div className="absolute inset-0 z-[3] pointer-events-none text-white" style={{ opacity: textOpacity }}>
-          {/* Top right info */}
+        <motion.div
+          className="absolute inset-0 z-[2] bg-black pointer-events-none"
+          style={{ opacity: fadeOpacity }}
+        />
+
+        <motion.div
+          className="absolute inset-0 z-[3] pointer-events-none text-white"
+          style={{ opacity: textOpacity }}
+        >
           <div className="absolute top-[5vh] left-[57%] flex gap-[16vw] mono-font text-[11px] tracking-normal uppercase leading-snug">
             <div>UIUX DESIGNER<br />WEBSITE DESIGNER</div>
             <div>PROGRESS ISN&apos;T A GOAL<br />IT&apos;S A CONSTANT</div>
           </div>
 
-          {/* Scroll arrow */}
           <div className="absolute bottom-[5vh] left-[3vw]">
-            <motion.div animate={{ y: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }} className="text-2xl">
+            <motion.div
+              animate={{ y: [0, 10, 0] }}
+              transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+              className="text-2xl"
+            >
               ↓
             </motion.div>
           </div>
 
-          {/* Bottom right lists */}
           <div className="absolute bottom-[5vh] left-[57%] flex gap-[14vw] mono-font text-[11px] uppercase tracking-normal leading-snug">
             <div>
               <span className="opacity-40 block mb-3">WHAT I DO</span>
@@ -162,7 +174,7 @@ export default function HomePage() {
         </motion.div>
       </section>
 
-     
+   
       <AboutSection />
 
     
@@ -172,7 +184,7 @@ export default function HomePage() {
         ))}
       </section>
 
-      
+   
       <Footer />
     </main>
   );
